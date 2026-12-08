@@ -133,7 +133,7 @@ export function updateThreat(w) {
     w.threat = {
       intent: 'Cut inside and shoot',
       distance: '20 m from goal',
-      status: 'Keeper set, one defender back',
+      status: 'Keeper diving, one defender back',
       counter: 'Shoot now, or recycle the ball',
     };
   } else {

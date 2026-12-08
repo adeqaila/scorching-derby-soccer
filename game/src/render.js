@@ -128,6 +128,18 @@ function goalBanner(ctx, w) {
   text(ctx, 'GOAL!  ' + HOME.name + ' ' + w.home + '-' + w.away + ' ' + AWAY.name, FIELD.width / 2, y + 32, 24, '#3ddc74', 'center', 800);
 }
 
+// The crowd's reaction to the goal, drawn as UI under the GOAL banner:
+// the photo shows the players celebrating, this banner says what the
+// stands are doing, so the goal frame reads as a moment, not a still.
+function crowdBanner(ctx, w) {
+  if (w.goalFlash <= 0) return;
+  const bw = 420;
+  const x = (FIELD.width - bw) / 2;
+  const y = 226;
+  panel(ctx, x, y, bw, 52, 0.88);
+  text(ctx, 'THE CROWD ROARS!', FIELD.width / 2, y + 27, 23, '#ffb02e', 'center', 800);
+}
+
 function eventFeed(ctx, w) {
   const x = 16;
   const y = 252;
@@ -146,6 +158,11 @@ function actionPanel(ctx, w) {
   const n = ACTIONS.length;
   const bw = (bar.width - bar.gap * (n - 1)) / n;
   const canAct = w.phase === 'play' && w.possession === 'home' && !w.over;
+  // The orange highlight follows the live hint: at kickoff the opener is
+  // PASS; once the match is running the live option is SHOOT; when the
+  // other side has the ball (or a goal is being celebrated) nothing is
+  // live, so no button is highlighted.
+  const highlightId = !canAct || w.goalFlash > 0 ? null : w.minute < 1 ? 'pass' : 'shoot';
   ACTIONS.forEach((a, i) => {
     const x = bar.x + i * (bw + bar.gap);
     const disabled = !canAct || (a.id === 'sub' && w.subsHome >= MATCH.subs);
@@ -155,8 +172,8 @@ function actionPanel(ctx, w) {
     ctx.beginPath();
     ctx.roundRect(x, bar.y, bw, bar.height, 10);
     ctx.fill();
-    ctx.strokeStyle = a.id === 'shoot' ? '#ffb02e' : 'rgba(255,255,255,0.25)';
-    ctx.lineWidth = a.id === 'shoot' ? 2 : 1;
+    ctx.strokeStyle = a.id === highlightId ? '#ffb02e' : 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = a.id === highlightId ? 2 : 1;
     ctx.stroke();
     ctx.restore();
     text(ctx, String(i + 1), x + 14, bar.y + 18, 13, PALETTE.muted, 'left', 800);
@@ -260,6 +277,7 @@ export function draw(ctx, w, photos) {
   }
 
   goalBanner(ctx, w);
+  crowdBanner(ctx, w);
   threatPanel(ctx, w);
   dilemmaBanner(ctx, w);
   eventFeed(ctx, w);

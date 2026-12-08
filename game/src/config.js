@@ -1,4 +1,4 @@
-// Terik Derby — every tuning number in one place. The match is a photo-state
+// Scorching Derby — every tuning number in one place. The match is a photo-state
 // game: the scene is one whole photograph per state, and the code draws only
 // the UI. The playfield is a fixed 1280x720 logical area; the renderer scales
 // it to the window, so no rule below depends on the screen size.
